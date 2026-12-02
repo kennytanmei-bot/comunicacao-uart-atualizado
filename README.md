@@ -29,7 +29,7 @@ docs/
 
 ### Compilação, gravação e teste
 
-No Windows, abra o projeto em um caminho sem acentos, como `C:\Projetos\aula10-uart`, para o Devicetree e o Kconfig do PlatformIO. No terminal do PlatformIO, use os comandos abaixo para compilar ambos os ambientes, gravar o Echo Bot e abrir a serial.
+No Windows, abra o projeto em um caminho sem acentos, como `C:\Projetos\aula10-uart`, para o Devicetree e o Kconfig do PlatformIO. Para gravar pelo PlatformIO, use o NXP LinkServer no `PATH` com a placa conectada pela porta OpenSDA. Os comandos abaixo compilam os dois ambientes, gravam o Echo Bot via SWD e abrem a serial.
 
 ```powershell
 pio run
@@ -38,9 +38,9 @@ pio device list
 pio device monitor -e echo_bot --eol CRLF
 ```
 
-A serial usa **115200, 8N1, sem controle de fluxo**. Desative o eco local e pressione **RESET** com o monitor aberto. Para gravar e testar a etapa assíncrona, use `async_api` no lugar de `echo_bot`. Se o PlatformIO pedir a unidade durante a gravação, use a letra identificada como `DAPLINK`.
+A serial usa **115200, 8N1, sem controle de fluxo**. Desative o eco local e pressione **RESET** com o monitor aberto. Para gravar e testar a etapa assíncrona, use `async_api` no lugar de `echo_bot`. No VS Code, use `PlatformIO > Project Tasks` e escolha **Upload** no ambiente da etapa desejada.
 
-Na validação final, os dois firmwares foram gravados na mesma placa via SWD com o NXP LinkServer. Com o LinkServer no `PATH` e a compilação concluída, os comandos abaixo gravam e verificam o ELF da etapa assíncrona. Se houver mais de uma sonda conectada, liste-as com `LinkServer probes` e informe a sonda usando `--probe` após `flash`.
+O PlatformIO passa o ELF de cada ambiente ao LinkServer. Com mais de uma sonda conectada, use `LinkServer probes` e informe o número de série da sonda com `upload_flags = --probe NUMERO_DE_SERIE` no ambiente. Os comandos abaixo permitem gravar e verificar diretamente o ELF da etapa assíncrona.
 
 ```powershell
 LinkServer flash MKL25Z128xxx4:FRDM-KL25Z load .pio/build/async_api/firmware.elf
