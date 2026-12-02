@@ -1,0 +1,8 @@
+CT2 | FRDM-KL25Z | COM21 | 115200 8N1 | 2026-12-02T13:42:59-03:00
+
+Echo: 
+
+Entrada do PC: <CR><LF>
+Uma linha com o prefixo Echo: e um espaço. Nenhuma resposta extra em 250 ms.
+
+Resultado: PASS

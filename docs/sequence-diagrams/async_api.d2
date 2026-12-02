@@ -1,0 +1,37 @@
+shape: sequence_diagram
+pc: Terminal serial
+app: Thread da aplicação
+adaptador: Adaptador Async API
+uart: UART0 da FRDM-KL25Z
+
+app -> adaptador: uart_callback_set
+app -> app: Aguarda o primeiro prazo de 5000 ms
+
+transmissao: Lote a cada 5 s {
+  app -> adaptador: uart_tx com cabeçalho e registros Packet
+  adaptador -> uart: Alimenta TX por interrupção
+  uart -> pc: Loop 0, contagem e pacotes em ordem
+  adaptador -> app: UART_TX_DONE confirma o fim físico de cada envio
+}
+
+recepcao: Abre RX nos loops pares {
+  app -> adaptador: uart_rx_enable com o primeiro buffer
+  adaptador -> app: UART_RX_BUF_REQUEST
+  app -> adaptador: uart_rx_buf_rsp com o segundo buffer
+  app -> pc: RX is now enabled
+  pc -> uart: Envia Hello
+  uart -> adaptador: Interrupção RX
+  adaptador -> app: UART_RX_RDY após inatividade ou buffer cheio
+  app -> app: Copia o trecho na fila e formata na thread
+  app -> pc: "UART callback: RX_RDY e dados em HEX e ASCII"
+}
+
+fechamento: Próximo prazo de 5000 ms {
+  app -> adaptador: uart_rx_disable
+  adaptador -> app: Entrega bytes pendentes, se houver
+  adaptador -> app: UART_RX_BUF_RELEASED e UART_RX_DISABLED
+  app -> pc: Envia o próximo lote e RX is now disabled
+  pc -> uart: Envia bytes enquanto RX está fechado
+  uart -> adaptador: Interrupção RX
+  adaptador -> adaptador: Descarta bytes fora da janela
+}

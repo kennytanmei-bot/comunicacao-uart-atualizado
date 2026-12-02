@@ -1,0 +1,3 @@
+CT1 PASS - conteudo e delimitador LF
+CT2 PASS - linha vazia e CRLF sem eco duplo
+CT3 PASS - limite de 31 bytes, truncamento e linha seguinte intacta

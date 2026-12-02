@@ -1,0 +1,2 @@
+PASS - TX nao bloqueante e TX_DONE apos a conclusao fisica sinalizada
+PASS - RX por inatividade e buffer cheio, offsets, descarte e fechamento

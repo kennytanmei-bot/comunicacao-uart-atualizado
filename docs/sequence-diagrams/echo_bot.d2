@@ -1,0 +1,21 @@
+shape: sequence_diagram
+terminal: Terminal serial
+uart: UART0 da FRDM-KL25Z
+isr: Interrupção RX
+fila: Fila do Zephyr
+main: Thread principal
+
+main -> uart: Registra callback e habilita RX
+main -> uart: Envia mensagem inicial por polling
+uart -> terminal: Echo Bot pronto
+
+entrada: Recepção até o delimitador {
+  terminal -> uart: Envia bytes e CR, LF ou CRLF
+  uart -> isr: Sinaliza bytes disponíveis
+  isr -> isr: Guarda até 31 bytes e marca excesso
+  isr -> fila: Entrega a linha, inclusive se vazia
+  fila -> main: Acorda a thread com a linha
+}
+
+main -> uart: Envia prefixo, dados, marca opcional e CRLF
+uart -> terminal: Exibe o eco

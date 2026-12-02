@@ -1,0 +1,14 @@
+CT2 | FRDM-KL25Z | COM21 | 115200 8N1 | 2026-12-02T13:43:25-03:00
+
+RX is now enabled
+UART callback: RX_RDY
+Data (HEX): 48 65 6C 6C 6F
+Data (ASCII): Hello
+RX is now disabled
+RX is now enabled
+RX is now disabled
+
+PC enviou Hello durante RX aberto.
+PC enviou IGNORADO durante RX fechado. Nenhum RX_RDY extra foi recebido.
+
+Resultado: PASS

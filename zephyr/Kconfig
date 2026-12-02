@@ -1,0 +1,8 @@
+mainmenu "Aula 10 - Comunicacao UART"
+
+config AULA10_UART_ADAPTER
+	bool "Adaptador da Async API para a UART0"
+	depends on SERIAL && DT_HAS_NXP_KINETIS_LPSCI_ENABLED && !SMP
+	select SERIAL_SUPPORT_ASYNC
+
+source "Kconfig.zephyr"

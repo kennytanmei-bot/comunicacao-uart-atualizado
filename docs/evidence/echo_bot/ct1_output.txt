@@ -1,0 +1,8 @@
+CT1 | FRDM-KL25Z | COM21 | 115200 8N1 | 2026-12-02T13:42:59-03:00
+
+Hello! I'm your echo bot. Tell me something and press enter:
+Echo: Hello World!
+
+Entrada do PC: Hello World!<CR>
+
+Resultado: PASS

@@ -1,0 +1,26 @@
+-- Zephyr version: 4.2.0 (C:/Users/Aluno/.platformio/packages/framework-zephyr@3.40200.0), build: zephyr-v40200
+
+Processing echo_bot (platform: freescalekinetis@11.0.0; board: frdm_kl25z; framework: zephyr)
+--------------------------------------------------------------------------------
+PLATFORM: Freescale Kinetis (11.0.0) > Freescale Kinetis FRDM-KL25Z
+HARDWARE: MKL25Z128VLK4 48MHz, 16KB RAM, 128KB Flash
+ - framework-zephyr @ 3.40200.0 (4.2.0)
+ - toolchain-gccarmnoneeabi @ 1.120301.0 (12.3.1)
+RAM:   [===       ]  30.0% (used 4914 bytes from 16384 bytes)
+Flash: [=         ]   7.7% (used 10084 bytes from 131072 bytes)
+========================= [SUCCESS] Took 5.12 seconds =========================
+Processing async_api (platform: freescalekinetis@11.0.0; board: frdm_kl25z; framework: zephyr)
+--------------------------------------------------------------------------------
+PLATFORM: Freescale Kinetis (11.0.0) > Freescale Kinetis FRDM-KL25Z
+HARDWARE: MKL25Z128VLK4 48MHz, 16KB RAM, 128KB Flash
+ - framework-zephyr @ 3.40200.0 (4.2.0)
+ - toolchain-gccarmnoneeabi @ 1.120301.0 (12.3.1)
+RAM:   [===       ]  29.8% (used 4884 bytes from 16384 bytes)
+Flash: [=         ]  12.0% (used 15736 bytes from 131072 bytes)
+Building .pio\build\async_api\firmware.bin
+========================= [SUCCESS] Took 5.70 seconds =========================
+Environment    Status    Duration
+-------------  --------  ------------
+echo_bot       SUCCESS   00:00:05.124
+async_api      SUCCESS   00:00:05.703
+========================= 2 succeeded in 00:00:10.827 =========================

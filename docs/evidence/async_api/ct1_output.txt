@@ -1,0 +1,22 @@
+CT1 | FRDM-KL25Z | COM21 | 115200 8N1 | 2026-12-02T13:43:25-03:00
+
+Loop 0:
+Sending 3 packets (packet size: 5)
+Packet: 0
+Packet: 1
+Packet: 2
+Loop 1:
+Sending 4 packets (packet size: 5)
+Packet: 0
+Packet: 1
+Packet: 2
+Packet: 3
+Loop 2:
+Sending 1 packets (packet size: 5)
+Packet: 0
+Loop 3:
+Sending 2 packets (packet size: 5)
+Packet: 0
+Packet: 1
+
+Resultado: PASS
