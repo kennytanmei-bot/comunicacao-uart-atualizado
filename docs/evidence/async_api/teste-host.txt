@@ -1,2 +1,3 @@
 PASS - TX nao bloqueante e TX_DONE apos a conclusao fisica sinalizada
 PASS - RX por inatividade e buffer cheio, offsets, descarte e fechamento
+PASS - erro de enquadramento encerra o RX sem entregar o byte inválido

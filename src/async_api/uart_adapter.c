@@ -4,19 +4,20 @@
 #include <zephyr/irq.h>
 #include <zephyr/kernel.h>
 
+#include "../uart2_rx.h"
 #include "uart_adapter.h"
 
 BUILD_ASSERT(IS_ENABLED(CONFIG_UART_INTERRUPT_DRIVEN));
 
 DEVICE_DECLARE(aula10_uart_async);
-static const struct device *const uart0 = DEVICE_DT_GET(DT_NODELABEL(uart0));
+static const struct device *const link_uart = DEVICE_DT_GET(DT_NODELABEL(uart2));
 
 struct rx_buffer {
 	uint8_t *bytes;
 	size_t capacity;
 };
 
-/* A UART0 e de uso exclusivo do adaptador. O KL25Z tem um unico nucleo. */
+/* A UART2 e de uso exclusivo do adaptador. O KL25Z tem um unico nucleo. */
 static struct {
 	uart_callback_t callback;
 	void *user_data;
@@ -76,7 +77,7 @@ static void tx_drained(struct k_timer *timer)
 {
 	unsigned int key = irq_lock();
 
-	if (!uart_irq_tx_complete(uart0)) {
+	if (!uart_irq_tx_complete(link_uart)) {
 		k_timer_start(timer, K_MSEC(1), K_NO_WAIT);
 	} else {
 		struct uart_event event = {
@@ -143,7 +144,7 @@ static void receive_byte(uint8_t byte)
 	}
 }
 
-static void uart0_isr(const struct device *dev, void *user_data)
+static void link_uart_isr(const struct device *dev, void *user_data)
 {
 	uint8_t byte;
 	unsigned int key = irq_lock();
@@ -155,7 +156,7 @@ static void uart0_isr(const struct device *dev, void *user_data)
 	}
 
 	if (uart_irq_rx_ready(dev)) {
-		int reason = uart_err_check(dev);
+		int reason = uart2_rx_errors();
 
 		if (reason > 0 && state.current_rx.bytes != NULL) {
 			emit((struct uart_event){
@@ -223,7 +224,7 @@ static int start_tx(const struct device *dev, const uint8_t *bytes, size_t lengt
 	state.tx_bytes = bytes;
 	state.tx_length = length;
 	state.tx_loaded = 0;
-	uart_irq_tx_enable(uart0);
+	uart_irq_tx_enable(link_uart);
 	irq_unlock(key);
 	return 0;
 }
@@ -297,14 +298,14 @@ static int disable_rx(const struct device *dev)
 static int adapter_init(const struct device *dev)
 {
 	ARG_UNUSED(dev);
-	if (!device_is_ready(uart0)) {
+	if (!device_is_ready(link_uart)) {
 		return -ENODEV;
 	}
 
-	int result = uart_irq_callback_user_data_set(uart0, uart0_isr, NULL);
+	int result = uart_irq_callback_user_data_set(link_uart, link_uart_isr, NULL);
 
 	if (result == 0) {
-		uart_irq_rx_enable(uart0);
+		uart_irq_rx_enable(link_uart);
 	}
 	return result;
 }

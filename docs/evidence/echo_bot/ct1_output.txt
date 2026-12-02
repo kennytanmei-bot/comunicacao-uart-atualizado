@@ -1,8 +1,8 @@
-CT1 | FRDM-KL25Z | COM21 | 115200 8N1 | 2026-12-02T13:42:59-03:00
+CT1 | FRDM-KL25Z A ↔ B (UART2) | OpenSDA B COM20 | 2026-12-02T14:37:48-03:00
 
 Hello! I'm your echo bot. Tell me something and press enter:
 Echo: Hello World!
 
-Entrada do PC: Hello World!<CR>
+Entrada da placa B: Hello World!<CR>
 
 Resultado: PASS

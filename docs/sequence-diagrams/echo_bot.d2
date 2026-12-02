@@ -1,21 +1,23 @@
 shape: sequence_diagram
-terminal: Terminal serial
-uart: UART0 da FRDM-KL25Z
-isr: Interrupção RX
-fila: Fila do Zephyr
-main: Thread principal
+b: Placa B · echo_peer
+uart: UART2 · TX/RX cruzados
+a: Placa A · echo_bot
+pc: Monitor USB da placa B
 
-main -> uart: Registra callback e habilita RX
-main -> uart: Envia mensagem inicial por polling
-uart -> terminal: Echo Bot pronto
-
-entrada: Recepção até o delimitador {
-  terminal -> uart: Envia bytes e CR, LF ou CRLF
-  uart -> isr: Sinaliza bytes disponíveis
-  isr -> isr: Guarda até 31 bytes e marca excesso
-  isr -> fila: Entrega a linha, inclusive se vazia
-  fila -> main: Acorda a thread com a linha
+inicio: Sincronização {
+  b -> uart: Envia pedido de início
+  uart -> a: Pedido em bytes
+  a -> uart: Envia a saudação por polling
+  uart -> b: Saudação recebida pela interrupção
+  b -> pc: Exibe a saudação
 }
 
-main -> uart: Envia prefixo, dados, marca opcional e CRLF
-uart -> terminal: Exibe o eco
+eco: Para cada entrada de teste {
+  b -> uart: Transmite linha e delimitador
+  uart -> a: Interrupção RX
+  a -> a: Enfileira a linha e limita a 31 bytes
+  a -> uart: Transmite a resposta por polling
+  uart -> b: Resposta recebida pela interrupção RX
+  b -> b: Confere conteúdo e quantidade de respostas
+  b -> pc: Exibe eco e resultado do caso
+}

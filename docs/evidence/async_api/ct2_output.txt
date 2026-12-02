@@ -1,14 +1,16 @@
-CT2 | FRDM-KL25Z | COM21 | 115200 8N1 | 2026-12-02T13:43:25-03:00
+CT2 | FRDM-KL25Z A ↔ B (UART2) | OpenSDA B COM20 | 2026-12-02T14:40:44-03:00
 
+[B] TX UART2: Hello
 RX is now enabled
 UART callback: RX_RDY
 Data (HEX): 48 65 6C 6C 6F
 Data (ASCII): Hello
+[B] TX UART2: IGNORADO
 RX is now disabled
 RX is now enabled
 RX is now disabled
 
-PC enviou Hello durante RX aberto.
-PC enviou IGNORADO durante RX fechado. Nenhum RX_RDY extra foi recebido.
+IGNORADO foi transmitido pela UART2 com RX de A fechado.
+Nenhum RX_RDY extra apareceu até o cabeçalho do Loop 3.
 
 Resultado: PASS

@@ -6,12 +6,13 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MOCKED_HEADERS = ("device.h", "drivers/uart.h", "irq.h", "kernel.h")
+MOCKED_HEADERS = ("fsl_uart.h", "zephyr/device.h", "zephyr/drivers/uart.h",
+                  "zephyr/irq.h", "zephyr/kernel.h")
 
 with TemporaryDirectory(prefix="uart-host-") as temp:
     folder = Path(temp)
     for name in MOCKED_HEADERS:
-        header = folder / "zephyr" / name
+        header = folder / name
         header.parent.mkdir(parents=True, exist_ok=True)
         header.write_text("/* As declarações simuladas estão no arquivo de teste. */\n",
                           encoding="utf-8")

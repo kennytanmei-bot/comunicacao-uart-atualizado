@@ -1,80 +1,99 @@
-# Aula 10 — Comunicação UART
+# Aula 10 — Comunicação UART entre duas FRDM-KL25Z
 
 ## 1. Informações gerais
 
 - Integrante 1 — Kenny Tan Mei
 - Integrante 2 — a informar
-- Ambiente — FRDM-KL25Z, Zephyr RTOS 4.2.0, PlatformIO e C.
-- Objetivo — implementar o Echo Bot e a comunicação assíncrona, verificar os casos de teste e documentar as sequências de TX e RX.
+- Ambiente — duas FRDM-KL25Z, Zephyr RTOS 4.2.0, PlatformIO e C.
+- Objetivo — testar o Echo Bot e a UART Async API com os dados trafegando diretamente entre dois microcontroladores. [Enunciado da Aula 10](https://github.com/vthayashi/PSI-Microcontroladores2-Aula10)
 
-**Uma FRDM-KL25Z atende às duas etapas.** O PC é o outro ponto da comunicação. Conecte um cabo de dados à porta mini-USB **OpenSDA**, perto do botão de reset. O OpenSDA liga a serial do PC à UART0 da placa, que usa PTA1 para RX e PTA2 para TX. Aplique a mesma montagem aos dois firmwares, um por vez. [Enunciado da Aula 10](https://github.com/vthayashi/PSI-Microcontroladores2-Aula10) · [Documentação da FRDM-KL25Z no Zephyr 4.2.0](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/boards/nxp/frdm_kl25z/doc/index.rst)
+## 2. Montagem, estrutura e execução
 
-## 2. Estrutura do repositório
+### Ligações entre as placas
 
-```text
-README.md
-platformio.ini
-src/
-  echo_bot/
-  async_api/
-zephyr/
-tests/
-docs/
-  evidence/
-    build/
-    echo_bot/
-    async_api/
-  sequence-diagrams/
-```
+Com ambas as placas desligadas, faça as três ligações abaixo. Use os conectores Arduino na borda do lado dos pinos digitais. **D12 e D11 são vizinhos, próximos de D13 e GND.**
 
-### Compilação, gravação e teste
+| Placa A | Placa B |
+| --- | --- |
+| **D12** (PTD3, TX da UART2, J2 pino 10) | **D11** (PTD2, RX da UART2, J2 pino 8) |
+| **D11** (PTD2, RX da UART2, J2 pino 8) | **D12** (PTD3, TX da UART2, J2 pino 10) |
+| **GND** (J2 pino 14) | **GND** (J2 pino 14) |
 
-No Windows, abra o projeto em um caminho sem acentos, como `C:\Projetos\aula10-uart`, para o Devicetree e o Kconfig do PlatformIO. Para gravar pelo PlatformIO, use o NXP LinkServer no `PATH` com a placa conectada pela porta OpenSDA. Os comandos abaixo compilam os dois ambientes, gravam o Echo Bot via SWD e abrem a serial.
+Alimente cada placa pelo seu próprio cabo USB, conectado ao **OpenSDA**. Use somente os três jumpers da tabela. O enlace opera em **3,3 V, 115200 baud, 8N1**, sem controle de fluxo. A UART0 da placa B envia o registro ao monitor USB. A comunicação do experimento e os dados de entrada dos testes passam pela UART2 entre as placas. [Pinagem oficial da FRDM-KL25Z](https://www.nxp.com/docs/en/supporting-information/FRDM-KL25Z-Quick-Reference-Card.pdf#page=2) · [Funções UART2 dos pinos no SDK da NXP](https://mcuxpresso.nxp.com/api_doc/comp/246/a04547_source.html)
+
+### Compilação e gravação
+
+Abra o projeto em um caminho sem acentos no Windows. No terminal do PlatformIO, execute `pio run` para compilar os quatro ambientes. Com o NXP LinkServer no `PATH`, use `LinkServer probes` e `pio device list` para identificar cada sonda e sua porta. Associe a sonda e a porta pelo número de série USB. Na bancada da atividade, A usou `COM13` e B usou `COM20`.
+
+| Etapa | Placa A | Placa B |
+| --- | --- | --- |
+| Echo Bot | `echo_bot` | `echo_peer` |
+| Async API | `async_api` | `async_peer` |
+
+Grave um par de firmwares por vez. Os exemplos abaixo usam números de série de sonda, obtidos com `LinkServer probes`. Troque `SERIAL_DA_SONDA_A`, `SERIAL_DA_SONDA_B` e `COM_DA_PLACA_B` pelos valores da sua bancada.
 
 ```powershell
+$sondaA = 'SERIAL_DA_SONDA_A'
+$sondaB = 'SERIAL_DA_SONDA_B'
+$portaB = 'COM_DA_PLACA_B'
 pio run
-pio run -e echo_bot -t upload
-pio device list
-pio device monitor -e echo_bot --eol CRLF
+
+# Etapa 1. Grave A antes de B.
+LinkServer flash --probe $sondaA MKL25Z128xxx4:FRDM-KL25Z load .pio/build/echo_bot/firmware.elf
+LinkServer flash --probe $sondaB MKL25Z128xxx4:FRDM-KL25Z load .pio/build/echo_peer/firmware.elf
+pio device monitor -e echo_peer --port $portaB
 ```
 
-A serial usa **115200, 8N1, sem controle de fluxo**. Desative o eco local e pressione **RESET** com o monitor aberto. Para gravar e testar a etapa assíncrona, use `async_api` no lugar de `echo_bot`. No VS Code, use `PlatformIO > Project Tasks` e escolha **Upload** no ambiente da etapa desejada.
-
-O PlatformIO passa o ELF de cada ambiente ao LinkServer. Com mais de uma sonda conectada, use `LinkServer probes` e informe o número de série da sonda com `upload_flags = --probe NUMERO_DE_SERIE` no ambiente. Os comandos abaixo permitem gravar e verificar diretamente o ELF da etapa assíncrona.
+Com o monitor aberto, pressione **RESET na placa B** para repetir a sequência do Echo Bot. Feche o monitor antes de trocar de etapa. Se a saudação não aparecer, confira os jumpers. A USB da placa A mostra `[A] echo_bot pronto` e informa quando o pedido de início chega pela UART2.
 
 ```powershell
-LinkServer flash MKL25Z128xxx4:FRDM-KL25Z load .pio/build/async_api/firmware.elf
-LinkServer flash MKL25Z128xxx4:FRDM-KL25Z verify .pio/build/async_api/firmware.elf
+# Etapa 2. Grave B antes de A.
+LinkServer flash --probe $sondaB MKL25Z128xxx4:FRDM-KL25Z load .pio/build/async_peer/firmware.elf
+LinkServer flash --probe $sondaA MKL25Z128xxx4:FRDM-KL25Z load .pio/build/async_api/firmware.elf
+pio device monitor -e async_peer --port $portaB
 ```
 
-Feche o monitor antes de executar os testes automáticos. Use a porta correspondente à placa, pressione **RESET** quando o script solicitar e grave o firmware de cada ambiente antes de testar. Na captura final desta atividade, a placa usou `COM21`.
+Com o monitor aberto, pressione **RESET na placa A** para começar no `Loop 0`. B envia `Hello` e `IGNORADO` automaticamente.
+
+Para gravar pelo botão **Upload** de um ambiente no VS Code com ambas as sondas conectadas, informe `upload_flags = --probe NUMERO_DE_SERIE` na seção daquele ambiente do [platformio.ini](platformio.ini). As tarefas estão em **PlatformIO → Project Tasks → ambiente → Upload**. [Gravação de firmware com LinkServer](https://mcuxpresso.nxp.com/linkserver/latest/FlashDrivers.html)
+
+Para registrar as evidências, feche o monitor e execute o script com o par correspondente já gravado. O script lê a USB da placa B e informa qual placa deve ser reiniciada.
 
 ```powershell
 $pioPython = "$env:USERPROFILE\.platformio\penv\Scripts\python.exe"
-& $pioPython tests/serial_check.py echo_bot COM21
-& $pioPython tests/serial_check.py async_api COM21
+& $pioPython tests/serial_check.py echo_bot $portaB
+& $pioPython tests/serial_check.py async_api $portaB
 ```
 
-O script também aceita `--binary` e `--daplink` juntos para gravar o binário com a serial já aberta em uma interface DAPLink com reinicialização automática. Cada caso aprovado gera um arquivo `ct*_output.txt`. [Script dos testes seriais](tests/serial_check.py) · [Registro de compilação](docs/evidence/build/platformio.txt)
+| Caminho | Conteúdo |
+| --- | --- |
+| `src/echo_bot/`, `src/async_api/` | Firmwares da placa A |
+| `src/peer/` | Código comum e firmwares da placa B |
+| `zephyr/link.overlay` | UART2 e seleção de pinos em ambas as placas |
+| `tests/` | Testes no PC e captura de evidências pela USB de B |
+| `docs/evidence/`, `docs/sequence-diagrams/` | Registros e diagramas D2 |
+
+[Registro de compilação](docs/evidence/build/platformio.txt) · [Identificação da bancada](docs/evidence/build/portas-seriais.txt)
 
 ## 3. Etapa 1 — Echo Bot
 
 ### 3.1 Funcionamento
 
-O Echo Bot recebe pela UART0 com interrupções. Ao encontrar CR, LF ou CRLF, a rotina de interrupção enfileira a linha. A thread principal transmite o prefixo `Echo: `, os dados e CRLF por polling. O limite é de 31 bytes por linha. A aplicação sinaliza truncamento e descarta o restante da linha até o próximo delimitador. [Exemplo UART Echo do Zephyr 4.2.0](https://docs.zephyrproject.org/4.2.0/samples/drivers/uart/echo_bot/README.html)
+B envia um pedido de início pela UART2 e A responde com a saudação. B envia as entradas de teste. A recebe os bytes por interrupção, agrupa CR, LF ou CRLF e enfileira cada linha para transmissão por polling. A mantém até 31 bytes e sinaliza truncamento de linhas maiores. B recebe os ecos, verifica as respostas e exibe os resultados pela USB. [Exemplo UART Echo do Zephyr 4.2.0](https://docs.zephyrproject.org/4.2.0/samples/drivers/uart/echo_bot/README.html)
 
-### 3.2 Casos de teste planejados
+### 3.2 Casos de teste
 
-| Caso | Entrada | Saída e critério de aceitação |
+| Caso | Entrada enviada por B | Critério de aceitação em B |
 | --- | --- | --- |
-| CT1 · Eco básico | `Hello World!<CR>` | Após a saudação, o terminal recebe `Echo: Hello World!<CR><LF>`. |
-| CT2 · Linha vazia | Somente `<CR><LF>` | O terminal recebe `Echo: <CR><LF>` uma vez. Aguarda-se 250 ms para verificar a ausência de um eco extra. |
-| CT3 · Linha longa | `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<LF>`, seguida de `ok<CR><LF>`. | A primeira resposta é `Echo: ABCDEFGHIJKLMNOPQRSTUVWXYZ01234 [truncada]`. A segunda deve ser `Echo: ok`, confirmando a recuperação. |
+| CT1 · Eco básico | `Hello World!<CR>` | Receber `Echo: Hello World!<CR><LF>` uma vez após a saudação. |
+| CT2 · Linha vazia | `<CR><LF>` | Receber `Echo: <CR><LF>` uma vez, sem uma segunda linha nos próximos 250 ms. |
+| CT3 · Linha longa | `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<LF>`, em seguida `ok<CR><LF>`. | Receber `Echo: ABCDEFGHIJKLMNOPQRSTUVWXYZ01234 [truncada]` e depois `Echo: ok`. |
 
 ### 3.3 Implementação
 
-- [Firmware do Echo Bot](src/echo_bot/main.c) — recebe por interrupção, usa a fila do Zephyr e transmite a saudação e as respostas por polling.
-- [Parser de linhas](src/echo_bot/line.c) — reúne CRLF em um delimitador, preserva linhas vazias e controla o limite do buffer.
+- [Echo Bot em A](src/echo_bot/main.c) usa RX por interrupção e TX por polling na UART2.
+- [Cliente Echo em B](src/peer/echo.c) sincroniza com A, gera as entradas e verifica as respostas.
+- [Parser de linhas](src/echo_bot/line.c) controla o delimitador e o limite de 31 bytes.
 
 ### 3.4 Evidências de funcionamento
 
@@ -87,7 +106,7 @@ Echo: Hello World!
 
 ### 3.5 Diagrama de sequência D2
 
-![Sequência do Echo Bot](docs/sequence-diagrams/echo_bot.svg)
+![Sequência do Echo Bot entre as placas](docs/sequence-diagrams/echo_bot.svg)
 
 [Código D2 do Echo Bot](docs/sequence-diagrams/echo_bot.d2)
 
@@ -95,23 +114,23 @@ Echo: Hello World!
 
 ### 4.1 Funcionamento
 
-A UART inicia um lote a cada cinco segundos. A thread segue prazos absolutos para evitar que o tempo de envio se acumule entre lotes. Os lotes começam no `Loop 0` e repetem as contagens 3, 4, 1 e 2, o que permite reproduzir o primeiro lote do enunciado e testar toda a faixa de um a quatro pacotes. O prefixo textual `Packet` identifica no terminal cada bloco de cinco bytes enviado por `uart_tx()`. O bloco contém dois-pontos, espaço, índice de um dígito, CR e LF.
+A envia lotes pela UART2 a cada cinco segundos, com 3, 4, 1 e 2 pacotes sucessivamente. Cada registro usa o prefixo `Packet` e um bloco de cinco bytes composto por dois-pontos, espaço, índice, CR e LF. B recebe os lotes por interrupção e exibe as linhas no monitor USB.
 
-Após cada lote par, a aplicação habilita RX até o prazo do lote seguinte. Os bytes recebidos geram `UART_RX_RDY`. A thread exibe o trecho em hexadecimal e ASCII. Estes relatórios usam a saída da mesma UART0 enquanto o receptor está ativo. Após um lote ímpar, a recepção permanece fechada até o próximo lote par. [Exemplo UART Async API do Zephyr 4.2.0](https://github.com/zephyrproject-rtos/zephyr/tree/v4.2.0/samples/drivers/uart/async_api)
+A abre RX ao fim dos lotes pares, começando no `Loop 0`. B envia `Hello` ao receber o anúncio da primeira janela aberta. A entrega os bytes via `UART_RX_RDY` e transmite o relatório em HEX e ASCII de volta para B. Com RX fechado no `Loop 1`, B envia `IGNORADO` para verificar o descarte. [Exemplo UART Async API do Zephyr](https://github.com/zephyrproject-rtos/zephyr/tree/v4.2.0/samples/drivers/uart/async_api)
 
-### 4.2 Casos de teste planejados
+### 4.2 Casos de teste
 
 | Caso | Procedimento | Critério de aceitação |
 | --- | --- | --- |
-| CT1 · Transmissão a cada 5 s | Capturar os lotes 0 a 3. | As contagens são 3, 4, 1 e 2. Os índices de cada lote começam em 0 e chegam em ordem, uma vez. |
-| CT2 · Recepção | Enviar `Hello` após `RX is now enabled` e `IGNORADO` após `RX is now disabled`. | O callback exibe `48 65 6C 6C 6F` e `Hello`. O envio com RX fechado não gera `RX_RDY` e não aparece na janela seguinte. |
-| CT3 · Temporização dos 5 s | Medir no PC os horários de chegada dos cabeçalhos `Loop 0:` a `Loop 3:` com um relógio monotônico. | Os três intervalos ficam em 5,000 ± 0,350 s, considerando a latência da serial USB e do sistema operacional. |
+| CT1 · Transmissão | B recebe os lotes 0 a 3. | Receber 3, 4, 1 e 2 pacotes, com índices em ordem a partir de 0. |
+| CT2 · Recepção | B envia `Hello` com RX de A aberto e `IGNORADO` com RX fechado. | A devolve `48 65 6C 6C 6F` e `Hello`. B não recebe um callback extra de `IGNORADO`. |
+| CT3 · Temporização | Registrar pela USB de B a chegada dos quatro cabeçalhos `Loop`. | Os três intervalos ficam em 5,000 ± 0,350 s. |
 
 ### 4.3 Implementação
 
-- [Firmware assíncrono](src/async_api/main.c) — agenda os lotes, alterna as janelas e transfere cópias dos dados de `UART_RX_RDY` para a thread por uma fila.
-- [Adaptador da UART0](src/async_api/uart_adapter.c) — fornece as operações assíncronas usadas pela aplicação sobre as interrupções do driver LPSCI da FRDM-KL25Z. Aguarda o fim físico de TX antes de emitir `UART_TX_DONE` e alterna dois buffers RX de 32 bytes. [Driver LPSCI no Zephyr 4.2.0](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_mcux_lpsci.c)
-- [Configuração Async do Zephyr](zephyr/async.conf) — habilita a API e seleciona o adaptador para o segundo firmware.
+- [Aplicação assíncrona em A](src/async_api/main.c) usa prazos absolutos para os lotes e recebe trechos em `UART_RX_RDY`.
+- [Adaptador Async em A](src/async_api/uart_adapter.c) implementa a Async API sobre as interrupções do driver MCUX da UART2. A confirmação de TX ocorre após o último byte, e o RX usa dois buffers de 32 bytes.
+- [Cliente assíncrono em B](src/peer/async.c) reage ao estado de RX anunciado por A, envia os estímulos pela UART2 e exibe os dados recebidos.
 
 ### 4.4 Evidências de funcionamento
 
@@ -134,10 +153,10 @@ Data (ASCII): Hello
 
 ### 4.5 Diagrama de sequência D2
 
-![Sequência da UART Async API](docs/sequence-diagrams/async_api.svg)
+![Sequência da UART Async API entre as placas](docs/sequence-diagrams/async_api.svg)
 
 [Código D2 da UART Async API](docs/sequence-diagrams/async_api.d2) · [Referência D2](https://d2lang.com/tour/sequence-diagrams/)
 
 ## 5. Conclusões da dupla
 
-O Echo Bot preservou a linha vazia, limitou a linha longa a 31 bytes e respondeu normalmente à linha seguinte. A etapa assíncrona alternou as janelas RX e transmitiu quatro lotes com os intervalos registrados no CT3. O principal desafio foi expor os eventos assíncronos sobre o driver LPSCI e manter o prazo de transmissão enquanto a aplicação processava a recepção.
+A placa B gera as entradas, recebe e mostra os resultados pela USB. A placa A executa o eco e alterna TX/RX da etapa assíncrona. Os testes verificam as respostas e os tempos a partir de B, com os dois fluxos na UART2 física.

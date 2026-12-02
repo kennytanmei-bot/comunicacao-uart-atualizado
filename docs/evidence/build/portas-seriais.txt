@@ -1,6 +1,7 @@
-Hardware de bancada da captura final
-Placa: FRDM-KL25Z (MKL25Z128, identificado via SWD)
-Conexão: OpenSDA USB
-Porta serial: COM21
-Parâmetros: 115200 baud, 8N1, sem controle de fluxo
-Gravação: arquivos ELF do PlatformIO gravados sucessivamente via SWD com NXP LinkServer
+Bancada da atividade entre dois microcontroladores
+Placa A: FRDM-KL25Z, porta OpenSDA COM13
+Placa B: FRDM-KL25Z, porta OpenSDA COM20
+Enlace: UART2, J2 PTD3 (TX) cruzado com PTD2 (RX) nas duas direções, GND comum
+Parâmetros do enlace e do monitor: 115200 baud, 8N1, sem controle de fluxo
+Monitor e captura: serial USB OpenSDA da placa B
+Gravação: arquivos ELF do PlatformIO, com a sonda de cada placa selecionada no LinkServer

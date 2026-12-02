@@ -38,6 +38,16 @@ struct device {
 };
 
 static const struct device mock_uart;
+#define UART2 (&mock_uart)
+enum {
+	kUART_ParityErrorFlag = 1, kUART_FramingErrorFlag = 2,
+	kUART_NoiseErrorFlag = 4, kUART_RxOverrunFlag = 8,
+};
+enum {
+	UART_ERROR_OVERRUN = 1, UART_ERROR_PARITY = 2,
+	UART_ERROR_FRAMING = 4, UART_ERROR_NOISE = 32,
+};
+static uint32_t rx_flags;
 static void (*mock_isr)(const struct device *, void *);
 static bool tx_irq, rx_irq, tx_complete;
 static const uint8_t *rx_fifo;
@@ -85,7 +95,11 @@ static unsigned int irq_lock(void) { return 0; }
 static void irq_unlock(unsigned int key) { ARG_UNUSED(key); }
 static bool device_is_ready(const struct device *dev) { return dev == &mock_uart; }
 static bool uart_irq_update(const struct device *dev) { return device_is_ready(dev); }
-static int uart_err_check(const struct device *dev) { ARG_UNUSED(dev); return 0; }
+static uint32_t UART_GetStatusFlags(const struct device *dev)
+{
+	assert(device_is_ready(dev));
+	return rx_flags;
+}
 
 static int uart_irq_callback_user_data_set(const struct device *dev,
 					   void (*callback)(const struct device *, void *),
@@ -129,7 +143,7 @@ static uint8_t received[32];
 static size_t received_count;
 static size_t reported_offsets[8];
 static size_t report_count;
-static size_t releases, disables, transmissions;
+static size_t releases, disables, transmissions, rx_stops;
 
 static void collect(const struct device *dev, struct uart_event *event, void *data)
 {
@@ -159,7 +173,8 @@ static void collect(const struct device *dev, struct uart_event *event, void *da
 		++disables;
 		break;
 	case UART_RX_STOPPED:
-		assert(false);
+		assert(event->data.rx_stop.reason == UART_ERROR_FRAMING);
+		++rx_stops;
 		break;
 	}
 }
@@ -213,5 +228,12 @@ int main(void)
 	receive("fora");
 	assert(received_count == 7 && report_count == 4);
 	puts("PASS - RX por inatividade e buffer cheio, offsets, descarte e fechamento");
+
+	next_buffer = 1;
+	assert(dev->api->rx_enable(dev, rx_test_buffers[0], sizeof(rx_test_buffers[0]), 3000) == 0);
+	rx_flags = kUART_FramingErrorFlag;
+	receive("X");
+	assert(rx_stops == 1 && received_count == 7 && disables == 2);
+	puts("PASS - erro de enquadramento encerra o RX sem entregar o byte inválido");
 	return 0;
 }

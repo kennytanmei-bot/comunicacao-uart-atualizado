@@ -1,0 +1,29 @@
+&pinctrl {
+	uart2_link_pins: uart2_link_pins {
+		tx {
+			pinmux = <UART2_TX_PTD3>;
+			drive-strength = "low";
+			slew-rate = "slow";
+		};
+		rx {
+			pinmux = <UART2_RX_PTD2>;
+			drive-strength = "low";
+			slew-rate = "slow";
+			bias-pull-up;
+		};
+	};
+};
+
+&{/soc} {
+	uart2: uart@4006c000 {
+		compatible = "nxp,kinetis-uart";
+		reg = <0x4006c000 0x10>;
+		interrupts = <14 0>;
+		interrupt-names = "status";
+		clocks = <&sim KINETIS_SIM_BUS_CLK 0x1034 12>;
+		pinctrl-0 = <&uart2_link_pins>;
+		pinctrl-names = "default";
+		current-speed = <115200>;
+		status = "okay";
+	};
+};

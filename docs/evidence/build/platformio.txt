@@ -6,21 +6,44 @@ PLATFORM: Freescale Kinetis (11.0.0) > Freescale Kinetis FRDM-KL25Z
 HARDWARE: MKL25Z128VLK4 48MHz, 16KB RAM, 128KB Flash
  - framework-zephyr @ 3.40200.0 (4.2.0)
  - toolchain-gccarmnoneeabi @ 1.120301.0 (12.3.1)
-RAM:   [===       ]  30.0% (used 4914 bytes from 16384 bytes)
-Flash: [=         ]   7.7% (used 10084 bytes from 131072 bytes)
-========================= [SUCCESS] Took 5.12 seconds =========================
+RAM:   [===       ]  30.1% (used 4938 bytes from 16384 bytes)
+Flash: [=         ]   8.7% (used 11436 bytes from 131072 bytes)
+Building .pio\build\echo_bot\firmware.bin
+========================= [SUCCESS] Took 68.66 seconds =========================
+Processing echo_peer (platform: freescalekinetis@11.0.0; board: frdm_kl25z; framework: zephyr)
+--------------------------------------------------------------------------------
+PLATFORM: Freescale Kinetis (11.0.0) > Freescale Kinetis FRDM-KL25Z
+HARDWARE: MKL25Z128VLK4 48MHz, 16KB RAM, 128KB Flash
+ - framework-zephyr @ 3.40200.0 (4.2.0)
+ - toolchain-gccarmnoneeabi @ 1.120301.0 (12.3.1)
+RAM:   [===       ]  34.5% (used 5651 bytes from 16384 bytes)
+Flash: [=         ]   9.0% (used 11788 bytes from 131072 bytes)
+Building .pio\build\echo_peer\firmware.bin
+========================= [SUCCESS] Took 69.23 seconds =========================
 Processing async_api (platform: freescalekinetis@11.0.0; board: frdm_kl25z; framework: zephyr)
 --------------------------------------------------------------------------------
 PLATFORM: Freescale Kinetis (11.0.0) > Freescale Kinetis FRDM-KL25Z
 HARDWARE: MKL25Z128VLK4 48MHz, 16KB RAM, 128KB Flash
  - framework-zephyr @ 3.40200.0 (4.2.0)
  - toolchain-gccarmnoneeabi @ 1.120301.0 (12.3.1)
-RAM:   [===       ]  29.8% (used 4884 bytes from 16384 bytes)
-Flash: [=         ]  12.0% (used 15736 bytes from 131072 bytes)
+RAM:   [===       ]  30.0% (used 4908 bytes from 16384 bytes)
+Flash: [=         ]  12.9% (used 16936 bytes from 131072 bytes)
 Building .pio\build\async_api\firmware.bin
-========================= [SUCCESS] Took 5.70 seconds =========================
+========================= [SUCCESS] Took 70.31 seconds =========================
+Processing async_peer (platform: freescalekinetis@11.0.0; board: frdm_kl25z; framework: zephyr)
+--------------------------------------------------------------------------------
+PLATFORM: Freescale Kinetis (11.0.0) > Freescale Kinetis FRDM-KL25Z
+HARDWARE: MKL25Z128VLK4 48MHz, 16KB RAM, 128KB Flash
+ - framework-zephyr @ 3.40200.0 (4.2.0)
+ - toolchain-gccarmnoneeabi @ 1.120301.0 (12.3.1)
+RAM:   [===       ]  34.5% (used 5651 bytes from 16384 bytes)
+Flash: [=         ]   8.7% (used 11468 bytes from 131072 bytes)
+Building .pio\build\async_peer\firmware.bin
+========================= [SUCCESS] Took 67.87 seconds =========================
 Environment    Status    Duration
 -------------  --------  ------------
-echo_bot       SUCCESS   00:00:05.124
-async_api      SUCCESS   00:00:05.703
-========================= 2 succeeded in 00:00:10.827 =========================
+echo_bot       SUCCESS   00:01:08.656
+echo_peer      SUCCESS   00:01:09.226
+async_api      SUCCESS   00:01:10.313
+async_peer     SUCCESS   00:01:07.869
+========================= 4 succeeded in 00:04:36.063 =========================
